@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMM Pariya Provisional Shop | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #1e40af 100%);
+            font-family: 'Outfit', sans-serif;
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .category-box {
+            height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 4px; /* Square Edges */
+        }
+        .category-box:hover {
+            transform: translateY(-10px);
+            filter: brightness(1.2);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+        .animate-fade { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <!-- Brand Header -->
+    <header class="text-center mb-10 animate-fade">
+        <h1 class="text-5xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-white to-emerald-300 drop-shadow-lg">
+            IMM PARIYA
+        </h1>
+        <div id="greeting" class="text-blue-200 mt-2 font-light tracking-widest italic">Welcome Back...</div>
+    </header>
+
+    <!-- Main 2x2 Grid -->
+    <div class="max-w-5xl mx-auto grid grid-cols-2 gap-6 mb-12">
+        <div onclick="togglePage('assets')" class="category-box glass-panel bg-blue-600/40 border-b-4 border-blue-400">Total Assets</div>
+        <div onclick="togglePage('stock')" class="category-box glass-panel bg-emerald-600/40 border-b-4 border-emerald-400">Stock Market</div>
+        <div onclick="togglePage('management')" class="category-box glass-panel bg-purple-600/40 border-b-4 border-purple-400">Management</div>
+        <div onclick="togglePage('records')" class="category-box glass-panel bg-orange-600/40 border-b-4 border-orange-400">Daily Records</div>
+    </div>
+
+    <!-- Content Display Panel -->
+    <main id="main-display" class="max-w-5xl mx-auto glass-panel p-8 rounded-lg hidden animate-fade mb-12">
+        <div id="content-header" class="flex justify-between items-center mb-8 border-b border-white/10 pb-4 text-3xl font-bold"></div>
+        <div id="content-body"></div>
+    </main>
+
+    <!-- Advice & Quotes -->
+    <section class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+        <div class="glass-panel p-6 rounded-lg border-l-4 border-yellow-500 bg-white/5">
+            <h5 class="text-yellow-500 text-xs font-bold uppercase mb-2">World Business Advice</h5>
+            <p id="quote-world" class="text-sm font-medium leading-relaxed italic">Loading advice...</p>
+        </div>
+        <div class="glass-panel p-6 rounded-lg border-l-4 border-emerald-500 bg-white/5">
+            <h5 class="text-emerald-500 text-xs font-bold uppercase mb-2">Islamic Business Ethic</h5>
+            <p id="quote-islamic" class="text-sm font-medium leading-relaxed italic">Loading advice...</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center opacity-40 text-xs mt-20">
+        <p>Copyright &copy; 2026 AMA Global Inc, All Rights Reserved!</p>
+    </footer>
+
+    <script>
+        // CONFIGURATION: Replace with your Google Sheets Published CSV link
+        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQRJVLk2MyEAIgJS1pljcGyxyNIpFbact9TbcXg_ED-C1AvkDoYFpBpnyOaSdhvJw9TU0PdaZowWC7M/pub?gid=1951477484&single=true&output=csv';
+
+        // 1. GREETING LOGIC
+        const hr = new Date().getHours();
+        const greetTxt = hr < 12 ? "Good Morning, Boss" : hr < 18 ? "Good Afternoon, Boss" : "Good Evening, Boss";
+        document.getElementById('greeting').innerText = `${greetTxt} | Today is ${new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'})}`;
+
+        // 2. PAGE NAVIGATION
+        function togglePage(page) {
+            const display = document.getElementById('main-display');
+            const header = document.getElementById('content-header');
+            const body = document.getElementById('content-body');
+            display.classList.remove('hidden');
+            display.scrollIntoView({ behavior: 'smooth' });
+
+            if (page === 'assets') {
+                header.innerHTML = `Total Assets <span class="text-blue-400">₦0.00</span>`;
+                body.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-center font-bold">
+                        <div class="bg-white/5 p-4 border border-white/10">Total Assets: ₦0</div>
+                        <div class="bg-green-500/10 p-4 border border-green-500/20">Total Sold: ₦0</div>
+                        <div class="bg-red-500/10 p-4 border border-red-500/20">Unsold: ₦0</div>
+                    </div>
+                    <div class="space-y-2 opacity-70 italic text-center py-10">Data will populate from your CSV...</div>
+                `;
+            } else if (page === 'stock') {
+                header.innerText = "Stock Market Analysis";
+                body.innerHTML = `
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="glass-panel p-4 bg-emerald-500/20">🔥 High Demand: --</div>
+                        <div class="glass-panel p-4 bg-orange-500/20">⚠️ Low Stock: --</div>
+                    </div>
+                    <p class="text-sm opacity-60">Products are analyzed based on frequency of sales in Column H.</p>
+                `;
+            } else if (page === 'management') {
+                header.innerText = "Management (P&L)";
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-4 mb-8 text-center">
+                        <div class="bg-green-600/20 p-4">Total Profit<br>₦0.00</div>
+                        <div class="bg-red-600/20 p-4">Total Losses<br>₦0.00</div>
+                        <div class="bg-blue-600/20 p-4">Total Expenses<br>₦0.00</div>
+                    </div>
+                    <div class="p-4 bg-white/5 border-2 border-emerald-500 text-center mb-8">
+                        <h4 class="text-emerald-400 font-bold uppercase">Business Pulse: Improved</h4>
+                    </div>
+                    <canvas id="mgmtChart" height="150"></canvas>
+                    <button class="w-full mt-8 bg-white text-blue-900 font-bold py-3 uppercase tracking-tighter">Download PDF Report</button>
+                `;
+                initChart();
+            } else if (page === 'records') {
+                header.innerHTML = `Database <button onclick="window.open('https://docs.google.com/forms/d/e/1FAIpQLSeGshcoW7wSapYhB0ssLg7Izb7iIk86n2NeaIVqxWTNHXUCqQ/viewform?usp=header')" class="text-xs bg-white text-black px-4 py-1">ADD RECORD</button>`;
+                body.innerHTML = `
+                    <div class="flex space-x-2 mb-6 text-xs uppercase">
+                        <button class="bg-white/20 px-4 py-2 hover:bg-white/40">Daily</button>
+                        <button class="bg-white/20 px-4 py-2 hover:bg-white/40">Weekly</button>
+                        <button class="bg-white/20 px-4 py-2 hover:bg-white/40">Monthly</button>
+                        <button class="bg-white/20 px-4 py-2 hover:bg-white/40">Yearly</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="bg-white/10 text-xs uppercase">
+                                <tr><th class="p-3">Day/Time</th><th class="p-3">Product</th><th class="p-3">Category</th><th class="p-3">Amount</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-white/5"><td class="p-3 opacity-50 italic" colspan="4">Connecting to IMM Pariya Cloud...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        }
+
+        // 3. CHART INITIALIZATION
+        function initChart() {
+            const ctx = document.getElementById('mgmtChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Profit', 'Loss', 'Expenses'],
+                    datasets: [{
+                        label: 'Financials (₦)',
+                        data: [12000, 500, 3000],
+                        backgroundColor: ['#10b981', '#ef4444', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { 
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#fff' } } }
+                }
+            });
+        }
+
+        // 4. QUOTE ROTATION LOGIC
+        const bizQuotes = [
+            "Your most unhappy customers are your greatest source of learning. - Bill Gates",
+            "Business opportunities are like buses, there's always another one coming. - Richard Branson",
+            "Don't find customers for your products, find products for your customers. - Seth Godin",
+            "Price is what you pay. Value is what you get. - Warren Buffett"
+        ];
+        const islamicQuotes = [
+            "The best of earnings is that which is earned by the hand of the laborer if he is sincere. - Hadith",
+            "God loves that when you do a job, you do it with excellence (Ihsan).",
+            "Fear Allah in these businesses that have no tongue. - Prophet Muhammad (PBUH)",
+            "A truthful merchant will be raised with the prophets on Judgement Day."
+        ];
+
+        const dayIndex = new Date().getDate() % bizQuotes.length;
+        document.getElementById('quote-world').innerText = `"${bizQuotes[dayIndex]}"`;
+        document.getElementById('quote-islamic').innerText = `"${islamicQuotes[dayIndex]}"`;
+
+    </script>
+</body>
+</html>
